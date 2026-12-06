@@ -1,7 +1,7 @@
 # Audit report structure
 
-Use this as the outline for the Phase 6 Artifact (Markdown or HTML — pick per `artifact-design`
-guidance). Fill every section; omit a section only if it's genuinely empty (e.g. no structural findings
+Use this as the outline for `qa-audit-report.md` in the target project. Write it as Markdown.
+Fill every section; omit a section only if it's genuinely empty (e.g. no structural findings
 in a quick smoke pass) and say so rather than deleting the heading silently.
 
 ---

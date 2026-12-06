@@ -40,13 +40,16 @@ feature — use judgment, but don't skip a category just because the happy path 
 - Logout — does it actually clear state (no back-button access to protected data)?
 
 ## Responsive & cross-viewport
-- Mobile width (~375px), tablet (~768px), desktop (~1280px) via `resize_window` — layout breaks,
-  overlapping elements, unreachable controls, horizontal scroll that shouldn't be there.
+- Mobile width (~375px), tablet (~768px), desktop (~1280px) via the agent's viewport resize. Record a break
+  when `scrollWidth` is greater than the viewport width, when elements overlap, when a control is unreachable,
+  or when a core control or the transcript cannot be read.
 - Long content (long strings, many list items) — does layout hold up, or overflow/clip badly?
 
 ## Console & network health
-- `read_console_messages` after every meaningful interaction — any errors or unexpected warnings?
-- `read_network_requests` — any 4xx/5xx, any request that should have fired but didn't, any obviously
+- After every meaningful interaction, read console errors only — any errors or unexpected warnings?
+  Also read the dev-server log for proxy and compile errors. If there is no console tool, attach a
+  page-error listener before the next action so mount-time failures are not missed.
+- Read network requests filtered by URL or status — any 4xx/5xx, any request that should have fired but didn't, any obviously
   slow request?
 - Broken images / missing assets (check for 404s on static resources).
 

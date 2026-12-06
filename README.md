@@ -20,8 +20,8 @@ whatever project it's pointed at, by reading the `README.md`, manifest files (`p
 4. **Test** — works through a checklist of common and edge-case user behavior per feature: form
    validation, boundary/injection-style inputs, async/loading/error states, auth, responsive breakpoints,
    console/network health, and direct backend API edge cases.
-5. **Report** — publishes a severity-ranked findings report (Blocker → Critical → High → Medium → Low)
-   with reproduction steps and suggested fixes.
+5. **Report** — writes `qa-audit-report.md` in the target project: a severity-ranked findings report
+   (Blocker → Critical → High → Medium → Low) with reproduction steps and suggested fixes.
 6. **Fix on approval** — stops after the report. Only fixes the findings you pick, then re-verifies each
    one live before moving on.
 
@@ -30,38 +30,21 @@ for the test-scenario checklist, report template, and a short list of environmen
 (stale dev-server processes, dev-vs-production artifacts, LLM-backed route quirks) worth knowing before
 you hit them.
 
-## Install (Claude Code / Claude Agent SDK)
+## Requirements
 
-Copy this folder into your skills directory, keeping the folder name:
+The skill runs in whichever agent loads it. It needs:
 
-```bash
-# Global — available in every project
-git clone https://github.com/HrutikPisal/webapp-qa-audit ~/.claude/skills/webapp-qa-audit
+- A shell on the machine that contains the target project, so the agent can start and stop that project's dev server.
+- A browser the agent can already drive: open a URL, click, type, read page text, read console errors, read network requests, resize the viewport, and take a screenshot. With no browser, the UI pass is recorded as a blocker and API routes are still checked over HTTP.
+- The target app's own runtime and environment variables, discovered from its README and `.env.example`. If that README's install step has not been run, run it once. This skill does not install Node, Python, Docker, or API keys, and it does not overwrite an existing `.env`.
 
-# Or project-local — available only in one repo
-git clone https://github.com/HrutikPisal/webapp-qa-audit .claude/skills/webapp-qa-audit
-```
+Network access is only to the app under test, on localhost or a URL the user names. The skill does not call an external QA service.
 
-Claude Code auto-discovers any folder under `.claude/skills/` (global or project) containing a
-`SKILL.md`. Once installed, ask Claude to "QA audit this app" / "find bugs in this webapp" / "do a
-senior QA review" — the skill's `description` frontmatter is what triggers it.
+## Install
 
-## Using it with other AI coding tools
+Copy this folder to wherever your agent loads skills, and keep the folder name `webapp-qa-audit`. `SKILL.md` stays at the root of that folder, with `references/` beside it. Ask for a "QA audit", "find bugs in this webapp", or a "senior QA review". The `description` in `SKILL.md` is what triggers it.
 
-This is written as a [Claude Skill](https://docs.claude.com/en/docs/claude-code) (`SKILL.md` with YAML
-frontmatter), which is Claude-specific tooling. The actual content — the 7-phase QA methodology, the
-budget-discipline rules, the test-scenario checklist — is plain instructions and works with any agent
-that can browse a live app and edit code. To use it with another tool:
-
-- **Cursor / Windsurf / Continue.dev / Cline**: paste the body of `SKILL.md` (everything after the
-  frontmatter) into your tool's custom-instructions / rules file, or reference it from one. Swap the
-  Claude-specific tool names in Phase 2–4 (`mcp__Claude_Browser__*`, the `Skill`/`Bash` tool calls) for
-  your tool's equivalents — browser automation and a shell are all this skill actually needs.
-- **GitHub Copilot Workspace / other agentic IDEs**: same approach — the phases and budget rules are the
-  reusable part; the specific tool-call names are the part to adapt.
-- **Anything with a generic system-prompt or custom-instructions field**: the whole file works as-is if
-  you strip the frontmatter and let the model interpret the tool names loosely (most capable agents will
-  map "open a browser and check the console" to whatever tools they actually have).
+To share it as a zip, put `SKILL.md` at the archive root, with `README.md`, `LICENSE`, and `references/` beside it. A ready archive is at `dist/webapp-qa-audit.zip`.
 
 ## Why "budget discipline" is its own section
 
